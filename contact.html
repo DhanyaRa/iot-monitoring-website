@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact – Mirhae Engineering</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+
+  <button id="darkModeToggle" class="dm-btn" title="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <nav class="nav">
+    <div class="nav__brand">Mirhae Engineering</div>
+    <ul class="nav__links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="controls.html">Controls</a></li>
+      <li><a class="active" href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="card reveal">
+    <h2>Contact Us</h2>
+    <form class="form">
+      <div class="form__row">
+        <label for="name">Full Name</label>
+        <input id="name" type="text" placeholder="Your full name" required>
+      </div>
+      <div class="form__row">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="example@email.com" required>
+      </div>
+      <div class="form__row">
+        <label for="message">Your Message</label>
+        <textarea id="message" rows="5" placeholder="Write your query here..." required></textarea>
+      </div>
+      <button type="submit" class="btn">Send Message</button>
+    </form>
+  </section>
+
+  <footer class="footer">© 2025 Mirhae Engineering Pvt Ltd</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

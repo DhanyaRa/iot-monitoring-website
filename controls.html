@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Controls – Mirhae Engineering</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      border-radius: 24px;
+      transition: 0.4s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.4s;
+    }
+
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    .switch__label {
+      display: inline-block;
+      margin-left: 10px;
+      font-weight: bold;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="darkModeToggle" class="dm-btn" title="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <nav class="nav">
+    <div class="nav__brand">Mirhae Engineering</div>
+    <ul class="nav__links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a class="active" href="controls.html">Controls</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Two-pane control console -->
+  <section class="console reveal">
+    <!-- Left: machine list -->
+    <aside class="console__sidebar">
+      <h3>Machines</h3>
+      <ul id="machineList" class="machine-list">
+        <li class="active" data-machine="conveyor"><i class="fa-solid fa-grip-lines"></i> Conveyor Belt</li>
+        <li data-machine="arm"><i class="fa-solid fa-robot"></i> Robotic Arm</li>
+        <li data-machine="boiler"><i class="fa-solid fa-fire-flame-simple"></i> Steam Boiler</li>
+        <li data-machine="packaging"><i class="fa-solid fa-box"></i> Packaging Unit</li>
+      </ul>
+      <button id="applyAllBtn" class="btn btn--block">Apply All</button>
+    </aside>
+
+    <!-- Right: dynamic pane -->
+    <div class="console__main">
+      <!-- Conveyor -->
+      <div class="panel active" data-panel="conveyor">
+        <header class="panel__header">
+          <h2>Conveyor Belt</h2>
+          <span class="badge badge--ok">Running</span>
+        </header>
+        <div class="panel__body">
+          <img src="images/conveyor-real.jpg" alt="Conveyor" class="panel__img lb" />
+          <div class="panel__controls">
+            <label class="switch">
+              <input type="checkbox" checked />
+              <span class="slider"></span>
+              </label>
+              <span class="switch__label">Power</span>
+            
+            <label>Speed <span id="convSpeedVal">70%</span></label>
+            <input id="convSpeed" type="range" min="0" max="100" value="70" />
+            <label>Mode</label>
+            <select id="convMode">
+              <option>Auto</option>
+              
+            </select>
+            <div class="meter">
+              <div class="meter__bar" style="width:70%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arm -->
+      <div class="panel" data-panel="arm">
+        <header class="panel__header">
+          <h2>Robotic Arm</h2>
+          <span class="badge badge--idle">Idle</span>
+        </header>
+        <div class="panel__body">
+          <img src="images/robotic-arm-real.jpg" alt="Robotic Arm" class="panel__img lb" />
+          <div class="panel__controls">
+            <label class="switch">
+              <input type="checkbox" />
+              <span class="slider"></span>
+              </label>
+              <span class="switch__label">Enable</span>
+            
+            <label>Grip Pressure <span id="armPressureVal">40%</span></label>
+            <input id="armPressure" type="range" min="0" max="100" value="40" />
+            <label>Task</label>
+            <select id="armTask">
+              <option>Pick & Place</option>
+              <option>Welding</option>
+              <option>Assembly</option>
+            </select>
+            <div class="meter meter--alt">
+              <div class="meter__bar" style="width:40%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boiler -->
+      <div class="panel" data-panel="boiler">
+        <header class="panel__header">
+          <h2>Steam Boiler</h2>
+          <span class="badge badge--warn">Heating</span>
+        </header>
+        <div class="panel__body">
+          <img src="images/boiler-real.jpg" alt="Boiler" class="panel__img lb" />
+          <div class="panel__controls">
+            <label class="switch">
+              <input type="checkbox" checked />
+              <span class="slider"></span>
+              </label>
+              <span class="switch__label">Fuel</span>
+            
+            <label>Temperature <span id="boilerTempVal">90°C</span></label>
+            <input id="boilerTemp" type="range" min="60" max="120" value="90" />
+            <label>Pressure</label>
+            <select id="boilerPressure">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+            </select>
+            <div class="meter meter--hot">
+              <div class="meter__bar" style="width:75%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Packaging -->
+      <div class="panel" data-panel="packaging">
+        <header class="panel__header">
+          <h2>Packaging Unit</h2>
+          <span class="badge badge--err">Stopped</span>
+        </header>
+        <div class="panel__body">
+          <img src="images/packaging-real.jpg" alt="Packaging" class="panel__img lb" />
+          <div class="panel__controls">
+            <label class="switch">
+              <input type="checkbox" />
+              <span class="slider"></span>
+               </label>
+              <span class="switch__label">Main</span>
+           
+            <label>Seal Temp <span id="packSealVal">110°C</span></label>
+            <input id="packSeal" type="range" min="50" max="150" value="110" />
+            <label>Package Type</label>
+            <select id="packType">
+              <option>Pouch</option>
+              <option>Box</option>
+            </select>
+            <div class="meter meter--alt">
+              <div class="meter__bar" style="width:60%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal" aria-hidden="true">
+    <div class="modal__dialog">
+      <h3>Apply All Settings?</h3>
+      <p class="muted">These changes affect all machines shown.</p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" data-close>Cancel</button>
+        <button class="btn" id="confirmApply">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">© 2025 Mirhae Engineering Pvt Ltd</footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <img id="lightboxImg" alt="Preview" />
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

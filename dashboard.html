@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard – Mirhae Engineering</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Modal styles - no existing styles changed */
+    #manualAlertModal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+    }
+    #manualAlertModal.active {
+      display: flex;
+    }
+    #manualAlertDialog {
+      background: #fff;
+      padding: 20px;
+      border-radius: 6px;
+      max-width: 350px;
+      width: 90%;
+      font-family: inherit;
+    }
+    #manualAlertDialog h4 {
+      margin-top: 0;
+    }
+    #manualAlertSelect {
+      width: 100%;
+      font-size: 1em;
+      padding: 6px 8px;
+      margin-bottom: 15px;
+      font-family: inherit;
+      color: #333;
+    }
+    #manualAlertButtons {
+      text-align: right;
+    }
+    #manualAlertButtons button {
+      font-size: 1em;
+      padding: 6px 12px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="darkModeToggle" class="dm-btn" title="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <nav class="nav">
+    <div class="nav__brand">Mirhae Engineering</div>
+    <ul class="nav__links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a class="active" href="dashboard.html">Dashboard</a></li>
+      <li><a href="controls.html">Controls</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+<!-- Top KPI Counters -->
+  <section class="grid grid--3 reveal kpis">
+    <div class="kpi glass">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <div>
+        <div class="kpi__value" data-count="98">0</div>
+        <div class="kpi__label">Uptime (%)</div>
+      </div>
+    </div>
+    <div class="kpi glass">
+      <i class="fa-solid fa-industry"></i>
+      <div>
+        <div class="kpi__value" data-count="3">0</div>
+        <div class="kpi__label">Active Machines</div>
+      </div>
+    </div>
+    <div class="kpi glass">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div>
+        <div class="kpi__value" data-count="2">0</div>
+        <div class="kpi__label">Alerts Today</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Middle row: Big chart + alerts log -->
+  <section class="grid grid--2 reveal">
+    <div class="card">
+      <div class="card__header">
+        <h3>Boiler Temperature Trend</h3>
+      </div>
+      <canvas id="temperatureChart" height="120"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card__header">
+        <h3>Live Alerts</h3>
+      </div>
+      <ul class="alerts" id="alertsList">
+        <li class="alerts__item ok"><span>09:12</span> Conveyor restarted successfully.</li>
+        <li class="alerts__item warn"><span>08:55</span> Robotic arm torque spike detected.</li>
+        <li class="alerts__item err"><span>08:41</span> Boiler nearing threshold (92°C).</li>
+      </ul>
+   
+      <button class="btn btn--small" id="addManualAlertBtn">Add Manual Alert</button>
+    </div>
+  </section>
+
+  <!-- Plant Schematic -->
+  <section class="card reveal">
+    <div class="card__header">
+      <h3>Plant Layout</h3>
+      <p class="muted">Click a machine icon to highlight status</p>
+    </div>
+    <div class="plant">
+      <div class="plant__lane">
+        <img src="images/conveyor-real.jpg" alt="Conveyor" class="plant__img lb" />
+        <button class="plant__pin" data-machine="Conveyor">⬤</button>
+      </div>
+      <div class="plant__cell">
+        <img src="images/robotic-arm-real.jpg" alt="Robotic Arm" class="plant__img lb" />
+        <button class="plant__pin" data-machine="Robotic Arm">⬤</button>
+      </div>
+      <div class="plant__cell">
+        <img src="images/boiler-real.jpg" alt="Boiler" class="plant__img lb" />
+        <button class="plant__pin" data-machine="Boiler">⬤</button>
+      </div>
+      <div class="plant__cell">
+        <img src="images/packaging-real.jpg" alt="Packaging" class="plant__img lb" />
+        <button class="plant__pin" data-machine="Packaging">⬤</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 2025 Mirhae Engineering Pvt Ltd</footer>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <img id="lightboxImg" alt="Preview" />
+  </div>
+
+  <!-- Manual Alert Modal -->
+  <div id="manualAlertModal" aria-hidden="true" role="dialog" aria-labelledby="manualAlertTitle" >
+    <div id="manualAlertDialog">
+      <h4 id="manualAlertTitle">Select Manual Alert</h4>
+      <select id="manualAlertSelect" size="5" aria-multiselectable="false">
+        <!-- options populated by JS -->
+      </select>
+      <div id="manualAlertButtons">
+        <button id="manualAlertCancelBtn">Cancel</button>
+        <button id="manualAlertAddBtn" disabled>Add Manual Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const manualalertsList = document.getElementById('manualalertsList');
+      const manualAlertModal = document.getElementById('manualAlertModal');
+      const manualAlertSelect = document.getElementById('manualAlertSelect');
+      const manualAlertAddBtn = document.getElementById('manualAlertAddBtn');
+      const manualAlertCancelBtn = document.getElementById('manualAlertCancelBtn');
+
+      // Select the KPI counter for Alerts Today (3rd KPI value)
+const alertsTodayValue = document.querySelectorAll('.kpi__value')[2];
+
+// Function to update Alerts Today KPI dynamically
+function updateAlertsKPI() {
+  const alertCount = document.querySelectorAll('#alertsList li').length;
+  if (alertsTodayValue) alertsTodayValue.textContent = alertCount;
+}
+
+      const manualAlerts = [
+        {text: "Power surge detected.", type: "warn"},
+        {text: "Maintenance scheduled.", type: "ok"},
+        {text: "Critical temperature rise!", type: "err"},
+        {text: "Sensor calibration needed.", type: "warn"},
+        {text: "Filter replacement overdue.", type: "warn"},
+        {text: "System rebooted successfully.", type: "ok"},
+        {text: "Pressure drop detected.", type: "warn"},
+        {text: "Valve malfunction.", type: "err"},
+        {text: "Routine inspection required.", type: "ok"},
+      ];
+
+      // Populate select options
+      function populateOptions() {
+        manualAlertSelect.innerHTML = '';
+        manualAlerts.forEach((alert, idx) => {
+          const option = document.createElement('option');
+          option.value = idx;
+          option.textContent = alert.text;
+          option.className = 'alerts__item ' + alert.type; // use same alert classes
+          manualAlertSelect.appendChild(option);
+        });
+      }
+
+      // Show modal
+      function showModal() {
+        populateOptions();
+        manualAlertSelect.selectedIndex = -1;
+        manualAlertAddBtn.disabled = true;
+        manualAlertModal.classList.add('active');
+        manualAlertModal.setAttribute('aria-hidden', 'false');
+        manualAlertSelect.focus();
+      }
+
+      // Hide modal
+      function hideModal() {
+        manualAlertModal.classList.remove('active');
+        manualAlertModal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('addManualAlertBtn').addEventListener('click', () => {
+        showModal();
+      });
+
+      manualAlertSelect.addEventListener('change', () => {
+        manualAlertAddBtn.disabled = (manualAlertSelect.selectedIndex === -1);
+      });
+
+      manualAlertCancelBtn.addEventListener('click', () => {
+        hideModal();
+      });
+
+      manualAlertAddBtn.addEventListener('click', () => {
+        const selectedIndex = manualAlertSelect.selectedIndex;
+        if (selectedIndex !== -1) {
+          const alertData = manualAlerts[selectedIndex];
+          const now = new Date();
+          const timeString = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+          const li = document.createElement('li');
+          li.classList.add('alerts__item', alertData.type);
+          li.innerHTML = `<span>${timeString}</span> ${alertData.text}`;
+          alertsList.appendChild(li);
+           updateAlertsKPI();   // update KPI count
+           hideModal();
+
+        }
+      });
+
+      // Accessibility: close modal with Escape key
+      document.addEventListener('keydown', (e) => {
+        if(e.key === "Escape" && manualAlertModal.classList.contains('active')) {
+          hideModal();
+        }
+      });
+       updateAlertsKPI();
+    });
+  </script>
+<style>
+.alerts__item {
+  display: block;                /* keep block */
+  margin-bottom: 6px;            /* consistent spacing */
+  padding: 6px;
+  background: #f3f6ff;
+  border-left: 4px solid var(--brand);
+  border-radius: 10px;
+}
+
+.alerts__item:last-child {
+  margin-bottom: 0;              /* no extra gap at the end */
+}
+</style>
+
+</style>
+
+</body>
+</html>
